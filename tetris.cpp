@@ -84,6 +84,22 @@ bool canMove(int dx, int dy){
             }
     return true;
 }
+void rotateBlock(){
+    char tmp[4][4];
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            tmp[i][j] = blocks[b][3-j][i];
+    char old[4][4];
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++) {
+            old[i][j] = blocks[b][i][j];
+            blocks[b][i][j] = tmp[i][j];
+        }
+    if (!canMove(0,0))
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 4; j++)
+                blocks[b][i][j] = old[i][j];
+}
 void block2Board(){
     for (int i = 0; i < 4; i++ )
         for (int j = 0; j < 4; j++ )
@@ -136,6 +152,7 @@ int main()
             if (c == 'a' && canMove(-1,0)) x--;
             if (c == 'd' && canMove( 1,0)) x++;
             if (c == 'x' && canMove( 0,1)) y++;
+            if (c == 'w') rotateBlock();
             if (c == 'q') break;
         }
         if (canMove(0,1)) y++;
