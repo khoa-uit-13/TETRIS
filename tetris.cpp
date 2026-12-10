@@ -108,6 +108,38 @@ void draw(){
     for (int i = 0 ; i < H ; i++, cout<<endl)
         for (int j = 0 ; j < W ; j++) cout<<board[i][j];
 }
+void removeLine() {
+    // Kiểm tra từ hàng gần đáy lên trên
+    for (int i = H - 2; i >= 1; i--) {
+        bool isFull = true;
+
+        // Kiểm tra hàng i có đầy hay không
+        for (int j = 1; j < W - 1; j++) {
+            if (board[i][j] == ' ') {
+                isFull = false;
+                break;
+            }
+        }
+
+        // Nếu hàng đã đầy
+        if (isFull) {
+            // Đưa các hàng phía trên xuống một hàng
+            for (int row = i; row > 1; row--) {
+                for (int col = 1; col < W - 1; col++) {
+                    board[row][col] = board[row - 1][col];
+                }
+            }
+
+            // Làm trống hàng trên cùng
+            for (int col = 1; col < W - 1; col++) {
+                board[1][col] = ' ';
+            }
+
+            // Kiểm tra lại hàng i vì có hàng mới vừa rơi xuống
+            i++;
+        }
+    }
+}
 
 int main()
 {
@@ -126,6 +158,7 @@ int main()
         if (canMove(0,1)) y++;
         else{
             block2Board();
+            removeLine();
             x = 5; y = 0; b = rand()%7;
         }
         block2Board();
