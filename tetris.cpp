@@ -7,6 +7,12 @@ using namespace std;
 char board[H][W] = {};
 
 int x, y, b;
+// Toc do roi: thoi gian nghi giua 2 lan khoi gach roi xuong (ms).
+// Moi hang bi xoa se giam SPEED_STEP ms, khong nho hon MIN_SPEED.
+#define START_SPEED 500
+#define MIN_SPEED 100
+#define SPEED_STEP 20
+int speed = START_SPEED;
 char blocks[][4][4] ={
         {{' ','I',' ',' '},
          {' ','I',' ',' '},
@@ -131,7 +137,9 @@ void draw(){
     for (int i = 0 ; i < H ; i++, cout<<endl)
         for (int j = 0 ; j < W ; j++) drawCell(board[i][j]);
 }
-void removeLine() {
+// Tra ve so hang da xoa de tang toc do roi.
+int removeLine() {
+    int removed = 0;
     // Kiểm tra từ hàng gần đáy lên trên
     for (int i = H - 2; i >= 1; i--) {
         bool isFull = true;
@@ -158,10 +166,19 @@ void removeLine() {
                 board[1][col] = ' ';
             }
 
+            removed++;
+
             // Kiểm tra lại hàng i vì có hàng mới vừa rơi xuống
             i++;
         }
     }
+    return removed;
+}
+
+// Tang toc do roi sau khi xoa hang: moi hang xoa giam SPEED_STEP ms.
+void increaseSpeed(int lines) {
+    speed -= lines * SPEED_STEP;
+    if (speed < MIN_SPEED) speed = MIN_SPEED;
 }
 
 int main()
@@ -182,12 +199,12 @@ int main()
         if (canMove(0,1)) y++;
         else{
             block2Board();
-            removeLine();
+            increaseSpeed(removeLine());
             x = 5; y = 0; b = rand()%7;
         }
         block2Board();
         draw();
-        _sleep(500);
+        _sleep(speed);
     }
     return 0;
 }
