@@ -46,10 +46,12 @@ char blocks[][4][4] ={
          {' ',' ',' ',' '}}
 };
 const int NUM_BLOCKS = sizeof(blocks) / sizeof(blocks[0]);
+// Khoi dang roi: ban sao cua blocks[b]. Xoay tren ban sao nen khong lam doi mau goc.
+char cur[4][4];
 bool canMove(int dx, int dy) {
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
-            if (blocks[b][i][j] != ' ') {
+            if (cur[i][j] != ' ') {
                 int xt = x + j + dx;
                 int yt = y + i + dy;
 
@@ -69,52 +71,53 @@ bool canMove(int dx, int dy) {
 
     return true;
 }
-void rotateBlock() {
-    char tmp[4][4];
-
-    // Bước 1: Xoay khối 90 độ theo chiều kim đồng hồ
-    for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 4; j++) {
-            tmp[i][j] = blocks[b][3 - j][i];
-        }
-    }
-
-    // Bước 2: Lưu trạng thái khối trước khi xoay
+void rotateBlock(){
     char old[4][4];
-
-    for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 4; j++) {
-            old[i][j] = blocks[b][i][j];
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            old[i][j] = cur[i][j];
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            cur[i][j] = old[3-j][i];
+    // Wall kick: neu xoay bi vuong tuong/khoi khac thi thu day khoi sang ngang 1-2 o.
+    const int kicks[] = {0, -1, 1, -2, 2};
+    for (int k = 0; k < 5; k++)
+        if (canMove(kicks[k], 0)) {
+            x += kicks[k];
+            return;
         }
+    // Khong xoay duoc: tra ve hinh cu.
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            cur[i][j] = old[i][j];
+}
+// Tao khoi moi tai dau ban co. Dat y sao cho hang tren cung cua khoi nam o hang 1,
+// khong de khoi de len hang vien (hang 0). Tra ve false neu khong con cho (game over).
+bool spawnBlock(){
+    b = rand() % NUM_BLOCKS;
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            cur[i][j] = blocks[b][i][j];
+    int top = 0;
+    while (top < 3) {
+        bool empty = true;
+        for (int j = 0; j < 4; j++) if (cur[top][j] != ' ') empty = false;
+        if (!empty) break;
+        top++;
     }
-
-    // Bước 3: Gán khối đã xoay
-    for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 4; j++) {
-            blocks[b][i][j] = tmp[i][j];
-        }
-    }
-
-    // Bước 4: Kiểm tra va chạm
-    if (!canMove(0, 0)) {
-        // Nếu xoay không hợp lệ thì khôi phục khối cũ
-        for (int i = 0; i < 4; i++) {
-            for (int j = 0; j < 4; j++) {
-                blocks[b][i][j] = old[i][j];
-            }
-        }
-    }
+    x = 5; y = 1 - top;
+    return canMove(0,0);
 }
 void block2Board(){
     for (int i = 0; i < 4; i++ )
         for (int j = 0; j < 4; j++ )
-            if (blocks[b][i][j] != ' ')
-                board[y+i][x+j] = blocks[b][i][j];
+            if (cur[i][j] != ' ')
+                board[y+i][x+j] = cur[i][j];
 }
 void boardDelBlock(){
     for (int i = 0; i < 4; i++ )
         for (int j = 0; j < 4; j++ )
-            if (blocks[b][i][j] != ' ')
+            if (cur[i][j] != ' ')
                 board[y+i][x+j] = ' ';
 }
 void initBoard(){
@@ -183,41 +186,32 @@ void increaseSpeed(int lines) {
 int main()
 {
     srand(time(0));
-    x = 5; y = 0; b = rand() % NUM_BLOCKS;
     initBoard();
-    while (1) {
-    boardDelBlock();
-
-    if (kbhit()) {
-        char c = getch();
-
-        if (c == 'a' && canMove(-1, 0)) x--;
-        if (c == 'd' && canMove(1, 0)) x++;
-        if (c == 'x' && canMove(0, 1)) y++;
-
-        // Nhấn W để xoay khối
-        if (c == 'w' || c == 'W') {
-            rotateBlock();
+    spawnBlock();
+    while (1){
+        boardDelBlock();
+        if (kbhit()){
+            char c = getch();
+            if (c == 'a' && canMove(-1,0)) x--;
+            if (c == 'd' && canMove( 1,0)) x++;
+            if (c == 'x' && canMove( 0,1)) y++;
+            if (c == 'w' || c == 'W') rotateBlock();
+            if (c == 'q') break;
         }
-
-        if (c == 'q') break;
-    }
-
-    if (canMove(0, 1)) {
-        y++;
-    }
-    else {
+        if (canMove(0,1)) y++;
+        else{
+            block2Board();
+            increaseSpeed(removeLine());
+            if (!spawnBlock()) {
+                // Khong con cho de khoi moi: ket thuc game, khong ve de len chong gach.
+                draw();
+                cout << "GAME OVER" << endl;
+                break;
+            }
+        }
         block2Board();
-        increaseSpeed(removeLine());
-
-        x = 5;
-        y = 0;
-        b = rand() % NUM_BLOCKS;
-    }
-
-    block2Board();
-    draw();
-    _sleep(speed);
+        draw();
+        _sleep(speed);
     }
     return 0;
 }
