@@ -118,11 +118,18 @@ void initBoard(){
             if (i == 0 || i == H-1 || j ==0 || j == W-1) board[i][j] = '#';
             else board[i][j] = ' ';
 }
+// Ky tu console cao gap ~2 lan rong, nen moi o duoc ve bang 2 ky tu
+// de vien va khoi gach hien thi vuong vuc thay vi dang hinh chu nhat.
+void drawCell(char c){
+    if (c == '#') cout << "##";
+    else if (c == ' ') cout << "  ";
+    else cout << "[]";
+}
 void draw(){
     system("cls");
 
     for (int i = 0 ; i < H ; i++, cout<<endl)
-        for (int j = 0 ; j < W ; j++) cout<<board[i][j];
+        for (int j = 0 ; j < W ; j++) drawCell(board[i][j]);
 }
 void removeLine() {
     // Kiểm tra từ hàng gần đáy lên trên
