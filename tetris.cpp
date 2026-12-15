@@ -79,32 +79,64 @@ char blocks[][4][4] ={
          {'L','L','L',' '},
          {' ',' ',' ',' '}}
 };
-bool canMove(int dx, int dy){
-    for (int i = 0; i < 4; i++ )
-        for (int j = 0; j < 4; j++ )
+bool canMove(int dx, int dy) {
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++) {
             if (blocks[b][i][j] != ' ') {
                 int xt = x + j + dx;
                 int yt = y + i + dy;
-                if (xt < 1 || xt >= W-1 || yt >= H-1 ) return false;
-                if (board[yt][xt] != ' ') return false;
+
+                // Kiểm tra giới hạn bàn chơi
+                if (xt < 1 || xt >= W - 1 ||
+                    yt < 1 || yt >= H - 1) {
+                    return false;
+                }
+
+                // Kiểm tra va chạm với khối khác
+                if (board[yt][xt] != ' ') {
+                    return false;
+                }
             }
+        }
+    }
+
     return true;
 }
-void rotateBlock(){
+void rotateBlock() {
     char tmp[4][4];
-    for (int i = 0; i < 4; i++)
-        for (int j = 0; j < 4; j++)
-            tmp[i][j] = blocks[b][3-j][i];
+
+    // Bước 1: Xoay khối 90 độ theo chiều kim đồng hồ
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++) {
+            tmp[i][j] = blocks[b][3 - j][i];
+        }
+    }
+
+    // Bước 2: Lưu trạng thái khối trước khi xoay
     char old[4][4];
-    for (int i = 0; i < 4; i++)
+
+    for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
             old[i][j] = blocks[b][i][j];
+        }
+    }
+
+    // Bước 3: Gán khối đã xoay
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++) {
             blocks[b][i][j] = tmp[i][j];
         }
-    if (!canMove(0,0))
-        for (int i = 0; i < 4; i++)
-            for (int j = 0; j < 4; j++)
+    }
+
+    // Bước 4: Kiểm tra va chạm
+    if (!canMove(0, 0)) {
+        // Nếu xoay không hợp lệ thì khôi phục khối cũ
+        for (int i = 0; i < 4; i++) {
+            for (int j = 0; j < 4; j++) {
                 blocks[b][i][j] = old[i][j];
+            }
+        }
+    }
 }
 void block2Board(){
     for (int i = 0; i < 4; i++ )
@@ -186,25 +218,39 @@ int main()
     srand(time(0));
     x = 5; y = 0; b = rand()%7;
     initBoard();
-    while (1){
-        boardDelBlock();
-        if (kbhit()){
-            char c = getch();
-            if (c == 'a' && canMove(-1,0)) x--;
-            if (c == 'd' && canMove( 1,0)) x++;
-            if (c == 'x' && canMove( 0,1)) y++;
-            if (c == 'w') rotateBlock();
-            if (c == 'q') break;
+    while (1) {
+    boardDelBlock();
+
+    if (kbhit()) {
+        char c = getch();
+
+        if (c == 'a' && canMove(-1, 0)) x--;
+        if (c == 'd' && canMove(1, 0)) x++;
+        if (c == 'x' && canMove(0, 1)) y++;
+
+        // Nhấn W để xoay khối
+        if (c == 'w' || c == 'W') {
+            rotateBlock();
         }
-        if (canMove(0,1)) y++;
-        else{
-            block2Board();
-            increaseSpeed(removeLine());
-            x = 5; y = 0; b = rand()%7;
-        }
+
+        if (c == 'q') break;
+    }
+
+    if (canMove(0, 1)) {
+        y++;
+    }
+    else {
         block2Board();
-        draw();
-        _sleep(speed);
+        increaseSpeed(removeLine());
+
+        x = 5;
+        y = 0;
+        b = rand() % 7;
+    }
+
+    block2Board();
+    draw();
+    _sleep(speed);
     }
     return 0;
 }
